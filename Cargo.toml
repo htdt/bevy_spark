@@ -1,0 +1,90 @@
+[package]
+name = "bevy_spark"
+version = "0.1.0"
+edition = "2024"
+description = "Gaussian splat renderer for Bevy with SPZ support"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+documentation = "https://docs.rs/bevy_spark"
+repository = "https://github.com/htdt/bevy_spark"
+keywords = ["bevy", "gaussian-splatting", "spz", "rendering"]
+categories = ["graphics", "game-development", "rendering"]
+include = [
+    "/Cargo.lock",
+    "/Cargo.toml",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+    "/NOTICE.md",
+    "/README.md",
+    "/examples/butterfly.rs",
+    "/examples/depth_integration.rs",
+    "/examples/kitchen.rs",
+    "/src/**",
+]
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+webgl2-textures = []
+webgl2 = ["webgl2-textures", "bevy/webgl2"]
+webgpu = ["bevy/webgpu"]
+
+[dependencies]
+bevy = { version = "0.18", default-features = false, features = [
+    "bevy_asset",
+    "bevy_core_pipeline",
+    "bevy_log",
+    "bevy_render",
+] }
+bytemuck = { version = "1.16", features = ["derive"] }
+flate2 = "1.0"
+half = "2.4"
+thiserror = "1.0"
+radsort = "0.1"
+rayon = "1.10"
+serde = { version = "1.0", features = ["derive"] }
+
+[dev-dependencies]
+bevy = { version = "0.18", default-features = false, features = [
+    "bevy_asset",
+    "bevy_core_pipeline",
+    "bevy_gltf",
+    "bevy_log",
+    "bevy_pbr",
+    "bevy_post_process",
+    "bevy_render",
+    "bevy_text",
+    "bevy_ui",
+    "bevy_ui_render",
+    "bevy_window",
+    "bevy_winit",
+    "default_font",
+    "png",
+    "tonemapping_luts",
+    "x11",
+    "zstd_rust",
+] }
+
+[[example]]
+name = "butterfly"
+path = "examples/butterfly.rs"
+
+[[example]]
+name = "kitchen"
+path = "examples/kitchen.rs"
+
+[[example]]
+name = "depth_integration"
+path = "examples/depth_integration.rs"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
