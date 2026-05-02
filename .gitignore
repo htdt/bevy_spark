@@ -1,15 +1,2 @@
 /target/
 /assets/
-/verify/
-/spark-ref/
-/bgs-ref/
-/node_modules/
-
-/.agents/
-/.codex/
-
-/async_kitchen_2m.png
-/hello-world.html
-/package-lock.json
-/package.json
-/task.md
