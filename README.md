@@ -17,6 +17,14 @@ bevy = "0.18"
 bevy_spark = "0.1"
 ```
 
+Until the crate is published on crates.io, use the Git dependency:
+
+```toml
+[dependencies]
+bevy = "0.18"
+bevy_spark = { git = "https://github.com/htdt/bevy_spark" }
+```
+
 ## Basic Usage
 
 ```rust
