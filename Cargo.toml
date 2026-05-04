@@ -1,6 +1,6 @@
 [package]
 name = "bevy_spark"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Gaussian splat renderer for Bevy with SPZ support"
 license = "MIT OR Apache-2.0"
@@ -19,6 +19,7 @@ include = [
     "/examples/butterfly.rs",
     "/examples/depth_integration.rs",
     "/examples/kitchen.rs",
+    "/examples/lit_overlay.rs",
     "/src/**",
 ]
 
@@ -78,6 +79,10 @@ path = "examples/kitchen.rs"
 [[example]]
 name = "depth_integration"
 path = "examples/depth_integration.rs"
+
+[[example]]
+name = "lit_overlay"
+path = "examples/lit_overlay.rs"
 
 [profile.dev]
 opt-level = 1

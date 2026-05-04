@@ -14,15 +14,7 @@ The crate provides:
 ```toml
 [dependencies]
 bevy = "0.18"
-bevy_spark = "0.1"
-```
-
-Until the crate is published on crates.io, use the Git dependency:
-
-```toml
-[dependencies]
-bevy = "0.18"
-bevy_spark = { git = "https://github.com/htdt/bevy_spark" }
+bevy_spark = "0.2"
 ```
 
 ## Basic Usage
@@ -89,6 +81,10 @@ Use `SparkSettings` for global quality, sorting, LOD, upload, and multi-cloud de
 Set `SparkConfigSource::ResourceOnly` if an application should ignore `BEVY_SPARK_*` environment overrides.
 
 For Bevy's WebGL2 backend, enable the crate's `webgl2` feature. It forwards Bevy's WebGL2 support and switches splat, SH, and sorted-index data to integer textures while leaving the storage-buffer path as the default for native and WebGPU-capable adapters.
+
+## Mixing splats with other transparents
+
+Splat clouds are queued as a single `Transparent3d` entry with sort distance `f32::NEG_INFINITY` so they always draw first in the transparent phase. Opaque geometry inside the splat volume occludes correctly via depth test. Other transparent materials (lighting overlays, decals, glass) draw on top of the splat unconditionally — convenient for splat-as-environment but means transparent objects can't be partially occluded by closer splats.
 
 ## Attribution
 

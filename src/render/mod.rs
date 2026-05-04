@@ -2444,16 +2444,6 @@ fn prepare_splat_bind_groups(
 
 // ─── Queueing ─────────────────────────────────────────────────────────────
 
-fn splat_cloud_phase_distance(
-    bounds: SplatCloudBounds,
-    model: Mat4,
-    rangefinder: &bevy::render::render_phase::ViewRangefinder3d,
-) -> f32 {
-    let local_center = (bounds.min + bounds.max) * 0.5;
-    let center = model.transform_point3(local_center);
-    rangefinder.distance(&center)
-}
-
 fn queue_splat_clouds(
     transparent_draw: Res<DrawFunctions<Transparent3d>>,
     pipeline: Res<SplatPipeline>,
@@ -2489,18 +2479,13 @@ fn queue_splat_clouds(
             storage_backend: pipeline.storage_backend,
         };
         let pipeline_id = pipelines.specialize(&pipeline_cache, &pipeline, key);
-        let rangefinder = view.rangefinder3d();
         let mut queued_clouds: Vec<(Entity, MainEntity, f32)> = clouds
             .iter()
             .filter_map(|(entity, main_entity, xf, bounds)| {
                 if !cloud_bounds_visible_in_clip(*bounds, xf.0, clip_from_world, 1.4) {
                     return None;
                 }
-                Some((
-                    entity,
-                    *main_entity,
-                    splat_cloud_phase_distance(*bounds, xf.0, &rangefinder),
-                ))
+                Some((entity, *main_entity, f32::NEG_INFINITY))
             })
             .collect();
 
@@ -2635,7 +2620,7 @@ impl<P: bevy::render::render_phase::PhaseItem> RenderCommand<P> for DrawSplatQua
 
 #[cfg(test)]
 mod tests {
-    use bevy::math::{Affine3A, Mat4, Vec3};
+    use bevy::math::{Mat4, Vec3};
     use bevy::render::settings::WgpuLimits;
 
     use super::{
@@ -2645,8 +2630,7 @@ mod tests {
         SplatSortBackend, SplatSortMode, SplatSortSettings, adaptive_sort_interval_frames,
         cloud_bounds_visible_in_clip, effective_lod_settings, effective_quality_settings,
         effective_sort_settings, gpu_compute_sort_supported_limits, outside_cpu_clip_bounds,
-        projected_splat_pixel_radius, select_lod_candidates, splat_cloud_phase_distance,
-        storage_buffer_fits_limits,
+        projected_splat_pixel_radius, select_lod_candidates, storage_buffer_fits_limits,
     };
 
     fn identity_rows() -> [[f32; 4]; 3] {
@@ -2879,34 +2863,6 @@ mod tests {
             Mat4::IDENTITY,
             1.4,
         ));
-    }
-
-    #[test]
-    fn phase_distance_uses_world_space_cloud_center() {
-        let bounds = SplatCloudBounds {
-            min: Vec3::new(-1.0, -1.0, -1.0),
-            max: Vec3::new(1.0, 1.0, 1.0),
-        };
-        let rangefinder = bevy::render::render_phase::ViewRangefinder3d::from_world_from_view(
-            &Affine3A::IDENTITY,
-        );
-
-        assert_eq!(
-            splat_cloud_phase_distance(
-                bounds,
-                Mat4::from_translation(Vec3::new(0.0, 0.0, -4.0)),
-                &rangefinder,
-            ),
-            -4.0
-        );
-        assert_eq!(
-            splat_cloud_phase_distance(
-                bounds,
-                Mat4::from_translation(Vec3::new(0.0, 0.0, -2.0)),
-                &rangefinder,
-            ),
-            -2.0
-        );
     }
 
     #[test]
